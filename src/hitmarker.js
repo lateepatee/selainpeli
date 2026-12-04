@@ -12,3 +12,15 @@ export function hitMarkerKind(events, localId) {
   }
   return kind;
 }
+
+// Kuinka kauan merkki näkyy (s). Zombimerkki on lyhyt, ettei jatkuva ammunta täytä ruutua.
+export const HIT_MARKER_DURATION = { zombie: 0.11, player: 0.3 };
+
+// Seuraava näkyvä merkki { kind, time } tai ennallaan. Zombiosuma ei katkaise vielä näkyvää
+// pelaajamerkkiä, koska haulikolla ja sarjatulella zombiosumia tulee heti perään.
+export function nextHitMarker(current, events, localId, now) {
+  const kind = hitMarkerKind(events, localId);
+  if (!kind) return current;
+  if (kind === 'zombie' && current?.kind === 'player' && now - current.time < HIT_MARKER_DURATION.player) return current;
+  return { kind, time: now };
+}

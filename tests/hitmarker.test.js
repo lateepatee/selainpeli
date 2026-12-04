@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { hitMarkerKind } from '../src/hitmarker.js';
+import { hitMarkerKind, nextHitMarker, HIT_MARKER_DURATION } from '../src/hitmarker.js';
 
 const ME = 'p1';
 const OTHER = 'p2';
@@ -35,4 +35,20 @@ test('saman ruudun osumista pelaajaosuma voittaa zombiosuman', () => {
     { type: 'zhit', x: 3, y: 3, by: ME },
   ];
   assert.equal(hitMarkerKind(events, ME), 'player');
+});
+
+test('zombiosuma ei katkaise vielä näkyvää pelaajamerkkiä, mutta korvaa sen sammuttua', () => {
+  const zhit = [{ type: 'zhit', x: 1, y: 1, by: ME }];
+  const yellow = { kind: 'player', time: 10 };
+  assert.deepEqual(nextHitMarker(yellow, zhit, ME, 10 + HIT_MARKER_DURATION.player / 2), yellow);
+  assert.deepEqual(nextHitMarker(yellow, zhit, ME, 10 + HIT_MARKER_DURATION.player + 0.01),
+    { kind: 'zombie', time: 10 + HIT_MARKER_DURATION.player + 0.01 });
+});
+
+test('uusi osuma käynnistää merkin alusta, ilman omaa osumaa merkki pysyy ennallaan', () => {
+  const white = { kind: 'zombie', time: 5 };
+  assert.deepEqual(nextHitMarker(white, [{ type: 'hit', x: 1, y: 1, target: OTHER, by: ME }], ME, 5.05), { kind: 'player', time: 5.05 });
+  assert.deepEqual(nextHitMarker(white, [{ type: 'zhit', x: 1, y: 1, by: ME }], ME, 5.05), { kind: 'zombie', time: 5.05 });
+  assert.equal(nextHitMarker(white, [{ type: 'zhit', x: 1, y: 1, by: OTHER }], ME, 5.05), white);
+  assert.equal(nextHitMarker(null, [], ME, 1), null);
 });

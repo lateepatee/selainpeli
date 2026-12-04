@@ -10,7 +10,7 @@ import {
   PERKS, PERK_IDS, PERK_MACHINES, RELOAD_PERK_MUL, maxHpOf, POWERUPS,
 } from '../weapons.js';
 import { worldToScreen } from './scene.js';
-import { hitMarkerKind } from '../hitmarker.js';
+import { nextHitMarker, HIT_MARKER_DURATION } from '../hitmarker.js';
 import { cursorPosition } from '../input.js';
 
 const FOG_COLOR = '#8bc34a';
@@ -28,11 +28,11 @@ let flash = 0;                // ydinpommin valkoinen välähdys
 const killFeed = [];
 let hitMarker = null;         // { kind, time } viimeisin oma osuma tähtäimessä
 
-// Osumamerkin ilme lajeittain. Zombimerkki on lyhyt ja pieni, ettei jatkuva ammunta täytä ruutua;
-// pelaajamerkki on keltainen, isompi ja viipyy.
+// Osumamerkin ilme lajeittain. Zombimerkki on pieni ja himmeä, ettei jatkuva ammunta täytä ruutua;
+// pelaajamerkki on keltainen ja isompi. Kestot ovat hitmarker.js:ssä.
 const HIT_MARKERS = {
-  zombie: { color: '255, 255, 255', alpha: 0.6, dur: 0.11, inner: 5, outer: 9, width: 1.5, grow: 0 },
-  player: { color: '255, 213, 79', alpha: 1, dur: 0.3, inner: 6, outer: 13, width: 2.5, grow: 4 },
+  zombie: { color: '255, 255, 255', alpha: 0.6, inner: 5, outer: 9, width: 1.5, grow: 0 },
+  player: { color: '255, 213, 79', alpha: 1, inner: 6, outer: 13, width: 2.5, grow: 4 },
 };
 
 // Tapahtumista HUDiin: rahat, ilmoitukset, tappoloki ja ydinpommin välähdys.
@@ -40,11 +40,7 @@ const HIT_MARKERS = {
 export function hudEvents(events, world, localId) {
   // Täynnä olevaan kukkaroon ei tule lisää, joten "+10"-ilmoituksiakaan ei näytetä.
   const capped = (world.players[localId]?.money ?? 0) >= MONEY_CAP;
-  const hitKind = hitMarkerKind(events, localId);
-  // Uusi zombiosuma ei katkaise vielä näkyvää pelaajamerkkiä.
-  if (hitKind && !(hitKind === 'zombie' && hitMarker?.kind === 'player' && hitMarkerAge() < HIT_MARKERS.player.dur)) {
-    hitMarker = { kind: hitKind, time: performance.now() };
-  }
+  hitMarker = nextHitMarker(hitMarker, events, localId, performance.now() / 1000);
   for (const e of events) {
     if (!capped && e.type === 'zhit' && e.by === localId) addMoneyPopup(10);
     if (!capped && e.type === 'zkill' && e.by === localId) addMoneyPopup(60);
@@ -139,15 +135,11 @@ export function drawHud(ctx, world, localId, w, h, dt, seen) {
   ctx.fillText('WASD liiku · hiiri ampuu · Shift / oikea nappi väistää · R lataa · Q / rulla vaihtaa · E osta · Enter chat', w / 2, h - 12);
 }
 
-function hitMarkerAge() {
-  return (performance.now() - hitMarker.time) / 1000;
-}
-
-// Neljä vinoa viivaa tähtäimen ympärillä, häipyy nopeasti.
+// Tähtäimen ympärille eikä osumakohtaan: merkki kertoo osuman paljastamatta pimeässä olevaa vastustajaa.
 function drawHitMarker(ctx) {
   if (!hitMarker) return;
   const m = HIT_MARKERS[hitMarker.kind];
-  const k = hitMarkerAge() / m.dur;
+  const k = (performance.now() / 1000 - hitMarker.time) / HIT_MARKER_DURATION[hitMarker.kind];
   if (k >= 1) {
     hitMarker = null;
     return;
