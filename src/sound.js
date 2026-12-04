@@ -2,6 +2,7 @@
 // Äänet tulevat simulaation tapahtumista, ja ne sijoitetaan kameran suhteen (vasen/oikea, etäisyys).
 
 import { camera } from './render3d/index.js';
+import { hitMarkerKind } from './hitmarker.js';
 
 let ctx = null;
 let master = null;
@@ -312,6 +313,15 @@ export function playChatBlip() {
 export function playEvents(events, localId) {
   if (!ctx || muted) return;
   for (const e of events) play(e, localId);
+  // Osumaääni vain pelaajaosumasta: zombiosumia tulee jatkuvasti, eikä niille haluta uutta ääntä.
+  if (hitMarkerKind(events, localId) === 'player') playHitConfirm();
+}
+
+// Oma osuma toiseen pelaajaan: kirkas, lyhyt kilahdus keskeltä, kuuluu katsomatta ruutua.
+function playHitConfirm() {
+  const o = spatial(undefined, 0, 0.4);
+  tone(o, { freq: 1500, dur: 0.07, wave: 'triangle', vol: 0.6 });
+  tone(o, { freq: 2250, dur: 0.09, wave: 'sine', vol: 0.35, delay: 0.025 });
 }
 
 // Kutsutaan joka ruudunpäivitys: lähtölaskenta, erän alku/loppu ja zombien valitus pimeässä.

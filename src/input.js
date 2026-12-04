@@ -52,6 +52,12 @@ export function releaseAll() {
   mouse.right = false;
 }
 
+// Hiiren paikka ruudulla (CSS-pikseleinä): osumamerkki piirretään tähtäimeen eikä osumakohtaan,
+// ettei se paljasta pimeässä olevan vastustajan sijaintia.
+export function cursorPosition() {
+  return { x: mouse.x, y: mouse.y };
+}
+
 // screenToWorld muuntaa hiiren ruutukoordinaatit areenan koordinaateiksi.
 export function readInput(player, screenToWorld) {
   const m = screenToWorld(mouse.x, mouse.y);

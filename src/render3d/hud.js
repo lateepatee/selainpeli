@@ -10,6 +10,8 @@ import {
   PERKS, PERK_IDS, PERK_MACHINES, RELOAD_PERK_MUL, maxHpOf, POWERUPS,
 } from '../weapons.js';
 import { worldToScreen } from './scene.js';
+import { hitMarkerKind } from '../hitmarker.js';
+import { cursorPosition } from '../input.js';
 
 const FOG_COLOR = '#8bc34a';
 const ZOMBIE_COLOR = '#7d9a52';
@@ -24,12 +26,25 @@ const moneyPopups = [];       // { amount, time }
 let announcement = null;      // { text, color, time } iso ilmoitus ruudun yläosaan
 let flash = 0;                // ydinpommin valkoinen välähdys
 const killFeed = [];
+let hitMarker = null;         // { kind, time } viimeisin oma osuma tähtäimessä
+
+// Osumamerkin ilme lajeittain. Zombimerkki on lyhyt ja pieni, ettei jatkuva ammunta täytä ruutua;
+// pelaajamerkki on keltainen, isompi ja viipyy.
+const HIT_MARKERS = {
+  zombie: { color: '255, 255, 255', alpha: 0.6, dur: 0.11, inner: 5, outer: 9, width: 1.5, grow: 0 },
+  player: { color: '255, 213, 79', alpha: 1, dur: 0.3, inner: 6, outer: 13, width: 2.5, grow: 4 },
+};
 
 // Tapahtumista HUDiin: rahat, ilmoitukset, tappoloki ja ydinpommin välähdys.
 // Hiukkaset, osumapunerrus ja tärähdys ovat 3D-näkymässä (scene.js).
 export function hudEvents(events, world, localId) {
   // Täynnä olevaan kukkaroon ei tule lisää, joten "+10"-ilmoituksiakaan ei näytetä.
   const capped = (world.players[localId]?.money ?? 0) >= MONEY_CAP;
+  const hitKind = hitMarkerKind(events, localId);
+  // Uusi zombiosuma ei katkaise vielä näkyvää pelaajamerkkiä.
+  if (hitKind && !(hitKind === 'zombie' && hitMarker?.kind === 'player' && hitMarkerAge() < HIT_MARKERS.player.dur)) {
+    hitMarker = { kind: hitKind, time: performance.now() };
+  }
   for (const e of events) {
     if (!capped && e.type === 'zhit' && e.by === localId) addMoneyPopup(10);
     if (!capped && e.type === 'zkill' && e.by === localId) addMoneyPopup(60);
@@ -115,12 +130,43 @@ export function drawHud(ctx, world, localId, w, h, dt, seen) {
   if (world.boss) drawBossBar(ctx, world.boss, w);
   drawAnnouncement(ctx, w, h);
   drawChat(ctx, h);
+  if (me?.alive) drawHitMarker(ctx);
 
   // Ohje alhaalla keskellä
   ctx.font = '500 12px system-ui, sans-serif';
   ctx.textAlign = 'center';
   ctx.fillStyle = '#4a5162';
   ctx.fillText('WASD liiku · hiiri ampuu · Shift / oikea nappi väistää · R lataa · Q / rulla vaihtaa · E osta · Enter chat', w / 2, h - 12);
+}
+
+function hitMarkerAge() {
+  return (performance.now() - hitMarker.time) / 1000;
+}
+
+// Neljä vinoa viivaa tähtäimen ympärillä, häipyy nopeasti.
+function drawHitMarker(ctx) {
+  if (!hitMarker) return;
+  const m = HIT_MARKERS[hitMarker.kind];
+  const k = hitMarkerAge() / m.dur;
+  if (k >= 1) {
+    hitMarker = null;
+    return;
+  }
+  const { x, y } = cursorPosition();
+  const grow = m.grow * k;
+  const a = m.inner + grow;
+  const b = m.outer + grow;
+  ctx.save();
+  ctx.strokeStyle = `rgba(${m.color}, ${m.alpha * (1 - k)})`;
+  ctx.lineWidth = m.width;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) {
+    ctx.moveTo(x + sx * a * Math.SQRT1_2, y + sy * a * Math.SQRT1_2);
+    ctx.lineTo(x + sx * b * Math.SQRT1_2, y + sy * b * Math.SQRT1_2);
+  }
+  ctx.stroke();
+  ctx.restore();
 }
 
 // Juodut juomat HP:n vieressä ja väistön latautuminen sen alla.
