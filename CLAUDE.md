@@ -42,7 +42,7 @@ Kaksi hyväksyntäporttia, joita ei ohiteta:
 - **Ennen committia:** `python tools/versio.py` (pre-commit-tarkistus vaatii sen). Jos `index.html`:n import-kartta menee mergessä ristiin, ota kumpi tahansa versio ja aja `python tools/versio.py` uudelleen: tiedosto lasketaan sisällöstä.
 - Pre-commit hylkää myös rivit, joissa on käyttäjän kotikansioon osoittavia absoluuttisia polkuja tai sähköpostiosoitteita. Käytä suhteellisia polkuja.
 - Commit-viestit suomeksi, lyhyt otsikko kuten aiemmissa.
-- **Ei koskaan:** `git push` (repo on julkinen ja main näkyy suoraan pelaajille), npm-paketteja tai kirjastoja ohi Kirjastot-osion, ulkoisia palveluita, `--no-verify`.
+- **Ei koskaan:** `git push` (repo on julkinen ja main näkyy suoraan pelaajille), npm-paketteja tai kirjastoja ohi Kirjastot-osion, ulkoisia palveluita (poikkeus: tämän repon GitHub Issues `gh`:lla, ks. Agent skills), `--no-verify`.
 
 ## Työtapa (Toolkit)
 
@@ -55,6 +55,16 @@ Työ kulkee Toolkit-flow'n mukaan (skillit, repo `lateepatee/toolkit`). Hyväksy
 5. `/retro`: virheistä tehdään tarkistuksia (testit, pre-commit, CI vasta jos työ siirtyy PR-haaroihin) ja harkinta kirjataan tähän tiedostoon. `agentit/tilanne.md` päivitetään samalla.
 
 `agentit/ehdotukset.md` on hyväksymättömien ideoiden varasto. Flow'hun menee vain omistajan hyväksymä idea. Flow'n dokumentit (glossary, ADR:t, specit, tiketit) kirjoitetaan suomeksi kuten muukin, ja tunnisteet pysyvät englanninkielisinä.
+
+## Agent skills
+
+### Issue tracker
+
+Tiketit ja specit ovat GitHub Issuesissa (`lateepatee/selainpeli`, `gh`-komennolla), suomeksi. Ks. `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Yksi konteksti: `GLOSSARY.md` ja `docs/adr/` juuressa. Ks. `docs/agents/domain.md`.
 
 ## Kirjastot
 
