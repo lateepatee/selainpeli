@@ -44,6 +44,18 @@ Kaksi hyväksyntäporttia, joita ei ohiteta:
 - Commit-viestit suomeksi, lyhyt otsikko kuten aiemmissa.
 - **Ei koskaan:** `git push` (repo on julkinen ja main näkyy suoraan pelaajille), npm-paketteja tai kirjastoja ohi Kirjastot-osion, ulkoisia palveluita, `--no-verify`.
 
+## Työtapa (Toolkit)
+
+Työ kulkee Toolkit-flow'n mukaan (skillit, repo `lateepatee/toolkit`). Hyväksyntäportit pysyvät, ja flow kulkee niiden läpi:
+
+1. `/grill-with-docs`: yhteinen ymmärrys, joka päättyy **porttiin 1**. Termit kirjataan `GLOSSARY.md`:hen ja päätökset `docs/adr/`-kansioon. Näitä dokumentteja saa luoda ja päivittää ilman erillistä lupaa.
+2. Usean istunnon työ: `/to-spec` → `/to-tickets`. Pieni työ menee suoraan kohtaan 3.
+3. `/implement` (`tdd`, sitten `dual-review`). Pelillinen muutos on valmis vasta, kun myös Testaus-osion simulaattorivertailu ja selainpelitestaus on tehty.
+4. **Portti 2:** omistaja katselmoi ennen mergeä tai committia mainiin.
+5. `/retro`: virheistä tehdään tarkistuksia (testit, pre-commit, CI vasta jos työ siirtyy PR-haaroihin) ja harkinta kirjataan tähän tiedostoon. `agentit/tilanne.md` päivitetään samalla.
+
+`agentit/ehdotukset.md` on hyväksymättömien ideoiden varasto. Flow'hun menee vain omistajan hyväksymä idea. Flow'n dokumentit (glossary, ADR:t, specit, tiketit) kirjoitetaan suomeksi kuten muukin, ja tunnisteet pysyvät englanninkielisinä.
+
 ## Kirjastot
 
 Repo on julkinen ja peli näkyy kaikille Pagesin kautta, joten jokainen vieras tiedosto on koodia, jota pelaajien selain ajaa. Kirjasto on sallittu vain, jos kaikki ehdot täyttyvät:
