@@ -6,6 +6,26 @@ Testi ei muuta pelikoodia eikä repoa. Kuvakaappaukset ja apuskriptit menevät o
 
 > **Työkalusta:** ohje kirjoitettiin ja ajettiin alun perin Orcan sisäisellä selaimella (2026-10-24). Orca poistettiin käytöstä 2026-11-25, joten alla vaiheet on kuvattu työkalusta riippumatta: mitä tehdään, mistä elementistä ja mitä pitää näkyä. Käytä mitä tahansa selainautomaatiota, joka osaa avata kaksi välilehteä, klikata ja täyttää CSS-valitsimella, pitää näppäintä pohjassa, ajaa JS-lausekkeen sivulla, lukea konsolin ja ottaa kuvakaappauksen (esim. Playwright, Clauden selaintyökalut tai headless Chrome + DevTools-protokolla, jolla peliä testattiin jo 2026-10). Kun ajat ohjeen ensimmäisen kerran uudella työkalulla, kirjaa sen tarkat komennot tänne.
 
+## Headless Chrome: `tools/selain/cdp.mjs`
+
+Ajettu 2026-12-04 (osumamerkki, tiketti #2). Toimii ilman selaintyökaluja: Chrome DevTools-protokollalla, Noden omalla WebSocketilla, ei paketteja. Skriptit omaan työhakemistoon, kirjasto tuodaan absoluuttisella polulla tai `file://`-URLilla.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1          # taustalle, repon juuressa
+"<chrome.exe>" --headless=new --remote-debugging-port=9333 --user-data-dir=<työhakemisto>/chrome   --window-size=1000,700 --autoplay-policy=no-user-gesture-required --no-first-run about:blank   # taustalle
+```
+
+Avaa sivut osoitteella `127.0.0.1` (testitila hyväksyy sen kuten `localhost`). Lopuksi sammuta molemmat prosessit. Kirjaston `newTab` palauttaa `eval`, `ready`, `mouse`, `key`, `shot`, `hudShot` ja `errors` (kaatumiset ja konsolin virheet).
+
+Sudenkuopat:
+- **Napit ennen moduuleja:** `#host`-elementti on olemassa ennen kuin `main.js` on liittänyt käsittelijät. Kutsu `await tab.ready()` ennen klikkauksia.
+- **Vaiheet** (`world.phase`): `warmup`, `countdown`, `playing`, `roundEnd`, `gameOver`.
+- **Kaksi välilehteä:** `newTab` avaa jokaisen omaan ikkunaansa. Saman ikkunan taustavälilehti saa 0 ruudunpäivitystä, jolloin sen HUD ei piirry eikä liittyjä ammu.
+- **Kohteet ruudun ulkopuolella:** botit ja zombit ovat usein kaukana. Testissä ne voi siirtää pelaajan viereen `__testi()`-maailmassa, ja samoin pitää kaikki hengissä (`p.hp = 100`) ja lippaat täynnä. Testin tilamuutos, ei pelikoodia. Tarkista ennen siirtoa, ettei paikka ole esteessä (`import('./src/map.js')`, `OBSTACLES`).
+- **Ruutukoordinaatit:** `import('./src/render3d/scene.js')` ja `worldToScreen(x, y, 0)` sivulla. Liittyjän ruudun koordinaatit lasketaan liittyjän välilehdellä, kohteen paikka luetaan hostin `__testi()`-maailmasta.
+- **HUD-efektien mittaus ilman kuvia:** lue `#hud`-canvasin pikselit (`getImageData`) joka ruudulla `requestAnimationFrame`-silmukassa ja laske värit. Mittaa kohdasta, jossa ei ole muuta HUDia: ruudun keskellä on oman hahmon nimi.
+- **Lyhyet efektit kuvaan:** `hudShot` kaappaa HUD-kerroksen sivulla seuraavassa ruudussa. `shot` on liian hidas alle 0,2 s:n efekteille.
+
 ## Mitä tarvitaan
 
 - Selainautomaatio (ks. yllä) ja Python 3 paikalliseen palvelimeen.

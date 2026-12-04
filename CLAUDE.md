@@ -50,9 +50,9 @@ Työ kulkee Toolkit-flow'n mukaan (skillit, repo `lateepatee/toolkit`). Hyväksy
 
 1. `/grill-with-docs`: yhteinen ymmärrys, joka päättyy **porttiin 1**. Termit kirjataan `GLOSSARY.md`:hen ja päätökset `docs/adr/`-kansioon. Näitä dokumentteja saa luoda ja päivittää ilman erillistä lupaa.
 2. Usean istunnon työ: `/to-spec` → `/to-tickets`. Pieni työ menee suoraan kohtaan 3.
-3. `/implement` (`tdd`, sitten `dual-review`). Pelillinen muutos on valmis vasta, kun myös Testaus-osion simulaattorivertailu ja selainpelitestaus on tehty.
+3. `/implement` (`tdd`, sitten `dual-review`) omassa haarassaan: `/implement`in commitit menevät haaraan, main vasta portti 2:n jälkeen. Pelillinen muutos on valmis vasta, kun myös Testaus-osion simulaattorivertailu ja selainpelitestaus on tehty.
 4. **Portti 2:** omistaja katselmoi ennen mergeä tai committia mainiin.
-5. `/retro`: virheistä tehdään tarkistuksia (testit, pre-commit, CI vasta jos työ siirtyy PR-haaroihin) ja harkinta kirjataan tähän tiedostoon. `agentit/tilanne.md` päivitetään samalla.
+5. `/retro` (omistaja käynnistää): virheistä tehdään tarkistuksia (testit, pre-commit, CI vasta jos työ siirtyy PR-haaroihin) ja harkinta kirjataan tähän tiedostoon. `agentit/tilanne.md` päivitetään samalla.
 
 `agentit/ehdotukset.md` on hyväksymättömien ideoiden varasto. Flow'hun menee vain omistajan hyväksymä idea. Flow'n dokumentit (glossary, ADR:t, specit, tiketit) kirjoitetaan suomeksi kuten muukin, ja tunnisteet pysyvät englanninkielisinä.
 

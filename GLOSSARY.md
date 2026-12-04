@@ -4,6 +4,8 @@ Kilpailullinen zombiräiskintä selaimessa 2–6 pelaajalle: kaikki vastaan kaik
 
 ## Kieli
 
+_Vältä_-sanat koskevat suomenkielistä tekstiä (käyttöliittymä, kommentit, dokumentit). Koodin tunnisteet ovat englanniksi, esimerkiksi `world.round` ja `hitmarker.js`.
+
 **Erä**:
 Ottelun osa, jonka viimeinen eloonjäänyt voittaa. Erässä ei synnytä uudelleen.
 _Vältä_: kierros, round

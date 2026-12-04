@@ -1,6 +1,6 @@
 # Tilanne
 
-Päivitetty 2026-10-24 (Orca-maininnat siivottu 2026-11-25). Päivitä tämä jokaisen isomman kokonaisuuden lopuksi. Lue tämä ennen kuin jatkat kehitystä.
+Päivitetty 2026-12-04 (aalto 6 alkoi; Orca-maininnat siivottu 2026-11-25). Päivitä tämä jokaisen isomman kokonaisuuden lopuksi. Lue tämä ennen kuin jatkat kehitystä.
 
 ## Lyhyesti
 
@@ -34,6 +34,12 @@ Päivitetty 2026-10-24 (Orca-maininnat siivottu 2026-11-25). Päivitä tämä jo
 - Kenttä 3D:hen: ikkunoista kiipeävät zombit ja repeävät laudat (`render3d/windows.js`), ostopaikat esineinä (`props.js`), tehosteet (`pickups.js`), veriläiskät (`decals.js`), elävä kamera (`camera.js`).
 - Satunnainen testi korjattu: `tests/vision.test.js`:n alaprosessin aikaraja 2 s → 30 s (kuormassa Noden käynnistys > 2 s).
 - Agentit ylittivät kuvakaappausrajan (8 vs. 4), koska testitilassa kamera ei kohdistu haluttuun paikkaan. Seuraavaan tehtävään: testitilaan kamerakomento (esim. `__testi.kamera(x, y)`) tai tekstimuotoinen tarkistus.
+
+## Aalto 6 (käynnissä, speksi #1, tiketit #2–#6)
+
+- #2 osumamerkki valmis mainissa (2026-12-04): `src/hitmarker.js`, merkki tähtäimeen, oma ääni pelaajaosumalle. Avoimet havainnot ehdotuksina 11 (räjähdysosumat) ja 12 (suunnattu osumaääni pimeässä).
+- Selaintestaus ilman selaintyökaluja: `tools/selain/cdp.mjs` ja ohje `pelitestaus.md`:ssä. Pre-commit ajaa nyt myös `npm test`in.
+- Seuraavaksi #3 hitstop ja pelaajan kuolema.
 
 ## Kaveritesti (odottaa omistajaa)
 

@@ -180,6 +180,14 @@ Seuraavina: ehdotus 2 (ääni pimeässä, yhdessä kysymyksen 2 ratkaisun kanssa
 
 Peli soittaa ääniä täysillä, vaikka välilehti on taustalla. Host jatkaa simulaatiota taustalla, mutta äänet voisi hiljentää `document.hidden`-tilassa (`sound.js`, `main.js`). Omistaja huomasi tämän testi-ikkunoita sulkiessaan.
 
+### 11. Osumamerkki myös räjähdysosumista (S, muuttaa simulaatiota)
+
+Osumamerkki (tiketti #2) syntyy simulaation osumatapahtumista (`hit`, `zhit`, `bosshurt`). Räjähtävän ammuksen aluevahinko (`explodeIfSplash`, `game.js`) ei lähetä niitä, joten pelkkä räjähdysosuma ei anna merkkiä eikä pelaajaosuman ääntä. Korjaus: räjähdys lähettää osumatapahtuman jokaisesta vahingoittamastaan kohteesta. Muuttaa simulaation tapahtumia ja verkkoviestin sisältöä, joten `PEER_PREFIX` nousee. Löytyi tiketin #2 katselmoinnissa.
+
+### 12. Osumaääni ja -purske eivät saa paljastaa pimeässä olevaa (S–M, teeman ydin)
+
+Toisen pelaajan saama osuma soi suunnattuna osumakohdassa (`sound.js`, `hit`) ja piirtää purskeen osumakohtaan (`scene.js`). Pimeässä tämä voi paljastaa vastustajan suunnan ja paikan, vaikka hahmo ei piirry. Tarkistettava: rajataanko ääni ja purske näkyvyydellä (`vision.js`), vai onko tämä toivottu vihje kuten askeleet. Osumamerkki itse piirtyy tähtäimeen eikä paljasta mitään. Löytyi tiketin #2 katselmoinnissa.
+
 ### VHS-tilan säätöarvot talteen (2D-näyte, haara poistettu)
 
 Omistajan palaute ensimmäisestä VHS-näytteestä: tunnelma parempi, mutta liikaa suttua, kohinaa ja suhinaa. Hillityt arvot, jotka omistaja näki viimeisenä, käyvät pohjaksi 3D:n jälkikäsittelyyn:
